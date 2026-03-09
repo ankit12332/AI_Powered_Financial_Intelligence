@@ -1,159 +1,157 @@
-# Turborepo starter
+# AI-Powered Financial Intelligence
 
-This Turborepo starter is maintained by the Turborepo core team.
+A SaaS-style financial analysis platform that allows users to upload transaction data (CSV), view spending insights on a dashboard, and interact with an AI assistant to understand their finances.
 
-## Using this example
+## Tech Stack
 
-Run the following command:
+| Layer | Technology |
+|-------|-----------|
+| Monorepo | Turborepo + pnpm |
+| Frontend | Next.js 16, React 19, Tailwind CSS 4, shadcn/ui |
+| Backend | NestJS 11, TypeScript, Passport JWT |
+| Database | PostgreSQL (via Prisma ORM v7) |
+| AI | OpenRouter API (Llama 3.1 8B) |
+| Charts | Recharts |
 
-```sh
-npx create-turbo@latest
+## System Architecture
+
+```
+┌─────────────────┐       ┌──────────────────┐       ┌────────────┐
+│   Next.js App   │──────▶│  NestJS API      │──────▶│ PostgreSQL │
+│   (port 3000)   │  REST │  (port 3001)     │Prisma │            │
+└─────────────────┘       └──────┬───────────┘       └────────────┘
+                                 │
+                                 │ HTTP
+                                 ▼
+                          ┌──────────────┐
+                          │  OpenRouter  │
+                          │  (Llama 3.1) │
+                          └──────────────┘
 ```
 
-## What's inside?
+**Frontend** → Auth pages (login/signup), Dashboard (summary cards, bar chart, pie chart, recent transactions table), CSV Upload page, AI Chat page.
 
-This Turborepo includes the following packages/apps:
+**Backend** → Modular NestJS architecture:
+- `auth` — JWT-based signup/login with bcrypt password hashing
+- `transactions` — CSV upload, parsing, validation, storage
+- `analytics` — Aggregated spending summaries (by category, by month)
+- `ai` — OpenRouter integration; sends user's financial context to Llama model
+- `prisma` — Global database service using Prisma ORM with PG adapter
 
-### Apps and Packages
+## Database Schema
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo build
+```
+┌──────────────┐     ┌──────────────┐     ┌─────────────────┐
+│    users     │     │   uploads    │     │  transactions   │
+├──────────────┤     ├──────────────┤     ├─────────────────┤
+│ id (uuid)    │◀──┐ │ id (uuid)    │◀──┐ │ id (uuid)       │
+│ email        │   │ │ user_id (fk) │   │ │ user_id (fk)    │
+│ name         │   └─│ filename     │   └─│ upload_id (fk)  │
+│ password_hash│     │ status       │     │ date            │
+│ created_at   │     │ row_count    │     │ description     │
+└──────────────┘     │ uploaded_at  │     │ amount          │
+                     └──────────────┘     │ category        │
+                                          │ type (CR/DR)    │
+                                          │ created_at      │
+                                          └─────────────────┘
 ```
 
-Without global `turbo`, use your package manager:
+- `users` → `uploads` (1:N) → `transactions` (1:N)
+- `users` → `transactions` (1:N)
+- Enums: `UploadStatus` (PENDING, PROCESSING, COMPLETED, FAILED), `TransactionType` (CREDIT, DEBIT)
 
-```sh
-cd my-turborepo
-npx turbo build
-yarn dlx turbo build
-pnpm exec turbo build
+## API Endpoints
+
+| Method | Endpoint | Auth | Description |
+|--------|----------|------|-------------|
+| POST | `/api/auth/signup` | No | Register (email, name, password) |
+| POST | `/api/auth/login` | No | Login, returns JWT |
+| POST | `/api/transactions/upload` | JWT | Upload CSV file (multipart) |
+| GET | `/api/transactions` | JWT | List transactions (paginated) |
+| GET | `/api/transactions/uploads` | JWT | List upload history |
+| GET | `/api/analytics/summary` | JWT | Spending summary + charts data |
+| POST | `/api/ai/chat` | JWT | AI chat about finances |
+
+## Setup Instructions
+
+### Prerequisites
+
+- Node.js >= 18
+- pnpm 9+
+- PostgreSQL database (or use Prisma Postgres)
+
+### 1. Clone and Install
+
+```bash
+git clone https://github.com/<your-username>/AI_Powered_Financial_Intelligence.git
+cd AI_Powered_Financial_Intelligence
+pnpm install
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### 2. Configure Environment
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+Create `apps/backend/.env`:
 
-```sh
-turbo build --filter=docs
+```env
+DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?sslmode=require"
+JWT_SECRET="your-secret-key"
+OPENROUTER_API_KEY="your-openrouter-api-key"
+OPENROUTER_MODEL="meta-llama/llama-3.1-8b-instruct"
 ```
 
-Without global `turbo`:
+Get an OpenRouter API key from [openrouter.ai](https://openrouter.ai).
 
-```sh
-npx turbo build --filter=docs
-yarn exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+### 3. Run Database Migrations
+
+```bash
+cd apps/backend
+npx prisma migrate dev
 ```
 
-### Develop
+### 4. Start Development
 
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
+```bash
+# From project root — starts both frontend and backend
+pnpm dev
 ```
 
-Without global `turbo`, use your package manager:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:3001
 
-```sh
-cd my-turborepo
-npx turbo dev
-yarn exec turbo dev
-pnpm exec turbo dev
+### 5. Test with Sample Data
+
+A `sample-transactions.csv` file is included in the project root. After signing up, upload it from the Upload page to populate the dashboard.
+
+## AI Integration
+
+The AI layer uses **OpenRouter** with **Meta Llama 3.1 8B Instruct** model. When a user asks a question:
+
+1. Backend fetches the user's financial summary (totals, categories, monthly breakdown, recent transactions)
+2. This data is injected as context into a system prompt
+3. The user's question + financial context is sent to OpenRouter
+4. The AI responds with specific, data-backed financial insights
+
+**Domain validation**: CSV uploads are validated for financial columns (amount, description). Non-financial files are rejected with a clear error message.
+
+## Project Structure
+
 ```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
+├── apps/
+│   ├── backend/           # NestJS API
+│   │   ├── src/
+│   │   │   ├── auth/      # JWT authentication
+│   │   │   ├── transactions/ # CSV upload & parsing
+│   │   │   ├── analytics/ # Spending aggregations
+│   │   │   ├── ai/        # OpenRouter AI integration
+│   │   │   └── prisma/    # Database service
+│   │   └── prisma/        # Schema & migrations
+│   └── frontend/          # Next.js app
+│       ├── app/           # Pages (dashboard, upload, ai, auth)
+│       ├── components/ui/ # shadcn/ui components
+│       └── lib/           # API client, auth context
+├── packages/
+│   ├── ui/                # Shared React components
+│   ├── eslint-config/     # Shared ESLint configs
+│   └── typescript-config/ # Shared TS configs
+└── sample-transactions.csv
 ```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-yarn exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-yarn exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-yarn exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
