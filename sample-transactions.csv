@@ -1,0 +1,36 @@
+date,description,amount,category,transaction_type
+2026-01-05,Grocery Store - Walmart,85.50,Food & Groceries,debit
+2026-01-07,Monthly Salary,5000.00,Income,credit
+2026-01-08,Netflix Subscription,15.99,Entertainment,debit
+2026-01-10,Electric Bill,120.00,Utilities,debit
+2026-01-12,Uber Ride,22.50,Transportation,debit
+2026-01-14,Amazon Purchase - Books,45.00,Shopping,debit
+2026-01-15,Coffee Shop - Starbucks,6.75,Food & Groceries,debit
+2026-01-17,Gas Station,55.00,Transportation,debit
+2026-01-18,Freelance Payment,1200.00,Income,credit
+2026-01-20,Restaurant - Olive Garden,62.30,Dining Out,debit
+2026-01-22,Gym Membership,40.00,Health & Fitness,debit
+2026-01-23,Phone Bill,80.00,Utilities,debit
+2026-01-25,Grocery Store - Target,95.20,Food & Groceries,debit
+2026-01-27,Spotify Subscription,9.99,Entertainment,debit
+2026-01-28,Medical Checkup,150.00,Healthcare,debit
+2026-02-01,Rent Payment,1500.00,Housing,debit
+2026-02-03,Grocery Store - Costco,130.00,Food & Groceries,debit
+2026-02-05,Monthly Salary,5000.00,Income,credit
+2026-02-07,Internet Bill,65.00,Utilities,debit
+2026-02-09,Movie Tickets,30.00,Entertainment,debit
+2026-02-10,Uber Eats,28.50,Dining Out,debit
+2026-02-12,Clothing Store - Zara,120.00,Shopping,debit
+2026-02-14,Valentine Dinner,95.00,Dining Out,debit
+2026-02-16,Car Insurance,200.00,Insurance,debit
+2026-02-18,Freelance Payment,800.00,Income,credit
+2026-02-20,Grocery Store - Walmart,78.40,Food & Groceries,debit
+2026-02-22,Dentist Visit,200.00,Healthcare,debit
+2026-02-24,Gas Station,48.00,Transportation,debit
+2026-02-26,Amazon - Electronics,250.00,Shopping,debit
+2026-02-28,Water Bill,45.00,Utilities,debit
+2026-03-01,Rent Payment,1500.00,Housing,debit
+2026-03-03,Monthly Salary,5000.00,Income,credit
+2026-03-05,Grocery Store - Trader Joes,92.00,Food & Groceries,debit
+2026-03-07,Yoga Classes,60.00,Health & Fitness,debit
+2026-03-09,Flight Booking - Vacation,450.00,Travel,debit

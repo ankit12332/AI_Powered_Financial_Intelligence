@@ -1,0 +1,62 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  name         String
+  passwordHash String        @map("password_hash")
+  createdAt    DateTime      @default(now()) @map("created_at")
+  uploads      Upload[]
+  transactions Transaction[]
+
+  @@map("users")
+}
+
+model Upload {
+  id           String        @id @default(uuid())
+  userId       String        @map("user_id")
+  filename     String
+  status       UploadStatus  @default(PENDING)
+  rowCount     Int           @default(0) @map("row_count")
+  uploadedAt   DateTime      @default(now()) @map("uploaded_at")
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+
+  @@map("uploads")
+}
+
+model Transaction {
+  id          String          @id @default(uuid())
+  userId      String          @map("user_id")
+  uploadId    String          @map("upload_id")
+  date        DateTime
+  description String
+  amount      Float
+  category    String          @default("Uncategorized")
+  type        TransactionType @default(DEBIT)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  upload      Upload          @relation(fields: [uploadId], references: [id], onDelete: Cascade)
+
+  @@map("transactions")
+}
+
+enum UploadStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
+enum TransactionType {
+  CREDIT
+  DEBIT
+}
